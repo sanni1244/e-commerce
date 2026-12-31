@@ -17,8 +17,10 @@ const loadItems = () => {
             .catch(() => []);
         itemsRequest = Promise.all([axios.post(`${SERVER_URL}/paste`), extra])
             .then(([response, extraItems]) => {
-                const dbItems = (Array.isArray(response.data) ? response.data : []).map(refreshPrice);
-                const ids = new Set(dbItems.map((item) => item.productId));
+                const rawItems = Array.isArray(response.data) ? response.data : [];
+                // A database record with the same id replaces a built-in item; hidden records remove it.
+                const ids = new Set(rawItems.map((item) => item.productId));
+                const dbItems = rawItems.filter((item) => !item.hidden).map(refreshPrice);
                 const merged = dbItems.concat(extraItems.filter((item) => !ids.has(item.productId)));
                 itemsCache = merged;
                 return merged;
@@ -39,6 +41,12 @@ const loadUser = () => {
         userRequest.then(() => { userRequest = null; }, () => { userRequest = null; });
     }
     return userRequest;
+};
+
+export const reloadItems = () => {
+    itemsCache = null;
+    itemsRequest = null;
+    return loadItems();
 };
 
 const useFetchItems = () => {

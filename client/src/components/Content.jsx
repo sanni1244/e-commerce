@@ -10,6 +10,7 @@ const Content = ({ item, discount, discountVal }) => (
     <div className='written-content'>
         <Link to={`/items?item=${item.productId}`} className="link-color">
             <div className={`img-container${realImages(item)[0] ? '' : ' img-placeholder'}`}>
+                {item.suspicious && <span className="sus-badge">Flagged as suspicious</span>}
                 <img
                     className='img-style'
                     src={realImages(item)[0] || placeholderFor(item)}

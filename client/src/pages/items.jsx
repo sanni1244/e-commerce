@@ -257,6 +257,12 @@ const Items = () => {
                                 </div>
                                 <div className="center-stage">
                                     <div className=""><h1 className="product-title">{item.productName}</h1></div>
+                                    {item.suspicious && (
+                                        <div className="sus-warning" role="note">
+                                            <strong>Our team has flagged this product as suspicious.</strong>
+                                            <span>{item.suspiciousNote || 'Our team is reviewing this listing.'} Think twice before you buy it.</span>
+                                        </div>
+                                    )}
                                     <div>
                                         <small>Brand: <Link to={`/search?query=${item.productBrand}`}>{item.productBrand || "None"}</Link> &nbsp;&nbsp;
                                             {loggedInUser === "admin" ? <Link to={`/edit?myid=${item.productId}`}><GrFormEdit style={{ color: "black" }} /></Link> : ""}</small> &nbsp;&nbsp;&nbsp;
