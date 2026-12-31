@@ -36,7 +36,7 @@ const Content = ({ item, discount, discountVal }) => (
                 </div>
                 <span>
                     <p className='fg'>
-                        <span className="sr-only">Rated {Number(item.productRatings) || 0} out of 5. </span>
+                        <span className="sr-only">Rated {Math.round((Number(item.productRatings) || 0) * 10) / 10} out of 5. </span>
                         <span aria-hidden="true">
                         {[...Array(Math.floor(item.productRatings))].map((_, index) => (
                             <FaStar key={index} className='color-stars' />
