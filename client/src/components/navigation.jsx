@@ -29,7 +29,15 @@ const Navbar = () => {
         if (!isOpen) return undefined;
         const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false); };
         window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        // Keep the page behind the open menu still, so touch scrolling moves the menu.
+        const html = document.documentElement;
+        const prev = [document.body.style.overflow, html.style.overflow];
+        document.body.style.overflow = 'hidden';
+        html.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            [document.body.style.overflow, html.style.overflow] = prev;
+        };
     }, [isOpen]);
 
     const handleLogout = () => {

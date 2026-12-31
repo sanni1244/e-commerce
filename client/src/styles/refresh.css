@@ -191,7 +191,11 @@ main { display: block; min-height: 60vh; }
   right: 0;
   top: 100%;
   max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background: var(--rz-surface);
   border-bottom: 1px solid var(--rz-line);
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
@@ -267,7 +271,7 @@ main { display: block; min-height: 60vh; }
 }
 @media (max-width: 420px) {
   .site-nav .nav-bar { height: 56px; gap: 6px; padding: 0 8px; }
-  .nav-panel { max-height: calc(100vh - 56px); padding: 8px 16px 20px; }
+  .nav-panel { max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); padding: 8px 16px 20px; }
   .nav-logo .buyverse { font-size: 17px; }
   .nav-logo img { width: 32px; }
   .nav-icon { min-width: 36px; padding: 0 4px; font-size: 18px; }
