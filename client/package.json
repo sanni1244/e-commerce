@@ -2,6 +2,9 @@
   "name": "social",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@mui/material": "^5.15.15",
     "@stripe/react-stripe-js": "^2.7.0",
