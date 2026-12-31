@@ -4,7 +4,9 @@ import useFetchItems from '../components/pickdatabase';
 import PaymentForm from '../components/payment';
 import { FaCheck } from "react-icons/fa6";
 import { FaCalendarCheck, FaTrashAlt } from "react-icons/fa";
-import { Loading1, Error1, Not1 } from '../components/Loading';
+import { Error1, Not1 } from '../components/Loading';
+import { SkeletonList } from '../components/Skeleton';
+import { notifyCartChanged } from '../components/session';
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
 
@@ -68,6 +70,7 @@ function Buy() {
       setCartItems({ ...cartItems, cart: updatedCart });
       const updatedCheckoutItems = checkoutItems.filter((item) => item.itemId !== itemId);
       setCheckoutItems(updatedCheckoutItems);
+      notifyCartChanged();
     } catch (error) {
       console.error('Error removing item:', error);
     }
@@ -139,7 +142,7 @@ function Buy() {
   };
 
   if (loading) {
-    return (<Loading1/>);
+    return (<SkeletonList count={3} />);
   }
 
   if (error) {
@@ -152,7 +155,7 @@ function Buy() {
 
   return (
     <div className="cart-container">
-      <p className='cart-header'>🛒 Cart Items</p>
+      <h1 className='cart-header'><span aria-hidden="true">🛒</span> Cart Items</h1>
       {cartItems && cartItems.cart && cartItems.cart.length > 0 ? (
         <ul className="cart-list">
           {cartItems.cart.map((item, index) => (
@@ -160,10 +163,11 @@ function Buy() {
               <input
                 type="checkbox"
                 checked={isChecked[index] || false}
+                aria-label={`Select ${items.find((product) => product.productId === item?.itemId)?.productName || 'item'} for checkout`}
                 onChange={(e) => handleCheckboxChange(e, index)}
               />
               <div className="cart-item-image">
-                <img src={items.find((product) => product.productId === item?.itemId)?.productImg && items.find((product) => product.productId === item?.itemId)?.productImg[0] ? items.find((product) => product.productId === item?.itemId)?.productImg[0] : "https://cdn4.iconfinder.com/data/icons/storeage-box/100/DPid-ICONS-61-512.png"} alt="" />
+                <img src={items.find((product) => product.productId === item?.itemId)?.productImg && items.find((product) => product.productId === item?.itemId)?.productImg[0] ? items.find((product) => product.productId === item?.itemId)?.productImg[0] : "https://cdn4.iconfinder.com/data/icons/storeage-box/100/DPid-ICONS-61-512.png"} alt="" loading="lazy" />
               </div>
               <div className="cart-item-info">
                 <h3><a href={`/items?item=${item?.itemId}`}>{items.find((product) => product.productId === item?.itemId)?.productName || 'Product Name Not Available'}</a></h3>
@@ -172,7 +176,7 @@ function Buy() {
                 <p>Brand: <a href={`/search?query=${items.find((product) => product.productId === item?.itemId)?.productBrand}`}>{items.find((product) => product.productId === item?.itemId)?.productBrand || 'Brand Not Available'}</a></p>
               </div>
               <div className="item-quantity">
-                <select value={quantity[item.itemId] || item?.selectedValue} onChange={(e) => handleSelectChange(e, item.itemId)}>
+                <select aria-label="Quantity" value={quantity[item.itemId] || item?.selectedValue} onChange={(e) => handleSelectChange(e, item.itemId)}>
                   {Array.from({ length: 50 }, (_, i) => i + 1).map((value) => (
                     <option key={value} value={value}>{value}</option>
                   ))}
@@ -183,7 +187,7 @@ function Buy() {
                 <p>Shipping: {(items.find((product) => product.productId === item?.itemId)?.shippingFee || "Free").toLocaleString()}</p>
                 <p>Total: <b>{"₦" + (parseInt(items.find((product) => product.productId === item?.itemId)?.productPrice) * parseInt(quantity[item.itemId] || item?.selectedValue) + parseInt(items.find((product) => product.productId === item?.itemId)?.shippingFee || 0)).toLocaleString() || 0}</b></p>
               </div>
-              <p className='trash-icon' onClick={() => removeContent(item.itemId)}><FaTrashAlt/></p>
+              <button type="button" className='trash-icon' aria-label={`Remove ${items.find((product) => product.productId === item?.itemId)?.productName || 'item'} from cart`} onClick={() => removeContent(item.itemId)}><FaTrashAlt aria-hidden="true"/></button>
             </li>
           ))}
         </ul>

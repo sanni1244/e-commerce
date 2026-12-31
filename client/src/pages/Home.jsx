@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import background from '../images/img.jpg';
-import img1 from '../images/img1.jpg';
-import img2 from '../images/img2.jpg';
-import logo from '../images/logo.jpg';
+import { Link, useNavigate } from 'react-router-dom';
+import background from '../images/img.webp';
+import img1 from '../images/img1.webp';
+import img2 from '../images/img2.webp';
+import logo from '../images/logo.webp';
 import { CSSTransition } from 'react-transition-group';
 import { MdOutlineLaptopChromebook, MdElectricalServices, MdLogin, MdLogout } from "react-icons/md";
-import { FaBars, FaChevronDown, FaUser, FaTimes, FaSearch } from 'react-icons/fa';
+import { FaChevronDown, FaUser, FaTimes, FaSearch } from 'react-icons/fa';
 import { GiWineBottle } from "react-icons/gi";
 import { TiShoppingCart } from "react-icons/ti";
 import { IoShirt, IoGameController } from "react-icons/io5";
 import { BsPhone } from "react-icons/bs";
 import Categories from '../components/Categories';
-import bcrypt from 'bcryptjs'
 import Random from '../components/random';
-import axios from 'axios';
+import { verifySession, useCart } from '../components/session';
 
 const BackgroundPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -22,41 +21,18 @@ const BackgroundPage = () => {
     const h1 = localStorage.getItem('loggedInUser');
     const hr = localStorage.getItem('hdfe');
     const [change, setChange] = useState(true);
-    const [cartItems, setCartItems] = useState([]);
-    const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
+    const cartItems = useCart(h1);
+    const cartCount = (cartItems && cartItems.cart && cartItems.cart.length) || 0;
+    const navigate = useNavigate();
     document.title = "Buyverse: Your Shopping world!";
 
     useEffect(() => {
-        if (h1) {
-            bcrypt.compare(h1, hr, (err, result) => {
-                if (err) {
-                    console.error('Error comparing passwords:', err);
-                } else {
-                    if (result) {
-                        console.log('');
-                    } else {
-                        window.location.href = '/login';
-                    }
-                }
-            });
-        }
+        verifySession(h1, hr);
     }, [])
-
-    useEffect(() => {
-        const getCart = async () => {
-            try {
-                const response = await axios.get(`${SERVER_URL}/cart/buy`, { params: { myusername: h1 } });
-                setCartItems(response.data);
-            } catch (error) {
-                console.error('Error fetching cart:', error);
-            }
-        };
-        getCart();
-    }, [cartItems]);
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
-        window.location.href = `/search?query=${searchQuery}`;
+        navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
     };
 
     const handleSearchChange = (e) => {
@@ -74,69 +50,77 @@ const BackgroundPage = () => {
 
     return (
         <div className='container'>
-            <nav>
+            <nav aria-label="Main">
                 <div className='nav-bar'>
                     <div className="logo">
-                        <img src={logo} alt="logo" />
+                        <img src={logo} alt="Buyverse" width="80" height="66" />
                         {/* <span className='buyverse'>Buyverse</span> */}
                     </div>
                     <div className='category123'>
-                        <div className="sss11" onClick={toggleMenu}>
-                            {isOpen ? <><FaTimes /></> : <><FaChevronDown /> <span>Categories</span></>}
-                        </div>
+                        <button type="button" className="sss11" onClick={toggleMenu}
+                            aria-expanded={isOpen} aria-controls="home-categories"
+                            aria-label={isOpen ? 'Close categories' : 'Categories'}>
+                            {isOpen ? <><FaTimes aria-hidden="true" /></> : <><FaChevronDown aria-hidden="true" /> <span>Categories</span></>}
+                        </button>
                         <CSSTransition in={isOpen} timeout={300}
                             classNames="fade"
                             unmountOnExit>
-                            <p className='cat-hold'><Categories /></p>
+                            <div className='cat-hold' id="home-categories"><Categories /></div>
                         </CSSTransition>
                     </div>
                     <div className="link">
                         <ul>
-                            <Link to="/about" className="nav-link"> About</Link>
-                            <Link to="/services" className="nav-link"> Services</Link>
+                            <li><Link to="/about" className="nav-link"> About</Link></li>
+                            <li><Link to="/services" className="nav-link"> Services</Link></li>
                             {!h1 && (
                                 <>
-                                    <Link to="/login" className="nav-link logoutin">
+                                    <li className="logoutin"><Link to="/login" className="nav-link">
                                         Log in
-                                    </Link>
-                                    <Link to="/register" className="nav-link logoutin">
+                                    </Link></li>
+                                    <li className="logoutin"><Link to="/register" className="nav-link">
                                         Sign up
-                                    </Link>
-                                    <Link title='Login' to={"/login"}><span className='hot-prof logoutnow'><MdLogin /></span></Link>
+                                    </Link></li>
+                                    <li className="logoutnow"><Link title='Login' aria-label="Log in" to={"/login"}><span className='hot-prof'><MdLogin aria-hidden="true" /></span></Link></li>
                                 </>
                             )}
                             {h1 && (
                                 <>
-                                    <Link to="/login" className="nav-link logoutin" onClick={handleLogout}>
+                                    <li className="logoutin"><Link to="/login" className="nav-link" onClick={handleLogout}>
                                         Log out
-                                    </Link>
-                                    <Link title='Logout' onClick={handleLogout}><span className='nav-link logoutnow'><MdLogout /></span></Link>
+                                    </Link></li>
+                                    <li className="logoutnow"><Link to="/login" title='Logout' aria-label="Log out" onClick={handleLogout}><span className='nav-link'><MdLogout aria-hidden="true" /></span></Link></li>
                                 </>)}
                         </ul>
                     </div>
                     <div className="user">
-                        <Link to={"/search"}><span className='hot-prof homesearch'><FaSearch /></span></Link>
-                        {h1 ? <Link to={"/profile"}><span className='hot-prof hot-prof1'><b>{h1.toLowerCase()}</b> <FaUser /></span></Link> : null}
-                        <Link to={"/buy"}><span className='hot-prof hot-prof1 homebuy'><TiShoppingCart /> {(cartItems.cart && <>({cartItems.cart.length})</>) || 0}</span></Link>
+                        <Link to={"/search"} aria-label="Search products"><span className='hot-prof homesearch'><FaSearch aria-hidden="true" /></span></Link>
+                        {h1 ? <Link to={"/profile"} aria-label={`Your profile (${h1.toLowerCase()})`}><span className='hot-prof hot-prof1'><b>{h1.toLowerCase()}</b> <FaUser aria-hidden="true" /></span></Link> : null}
+                        <Link to={"/buy"} aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}><span className='hot-prof hot-prof1 homebuy'><TiShoppingCart aria-hidden="true" /> {(cartItems.cart && <>({cartItems.cart.length})</>) || 0}</span></Link>
                     </div>
                 </div>
             </nav>
             <section className='hero-section'>
                 <div className="background-container">
                     <img src={background}
-                        alt="Background Image"
+                        alt=""
+                        width="1280"
+                        height="1280"
+                        fetchpriority="high"
                         className="background-image" />
                     <div className="content">
                         <h1>Shopping for all</h1>
                         <p>Discover the ideal gift for your loved ones or treat yourself to a gift of self-love.</p>
                         <div className="">
-                            <form onSubmit={handleSearchSubmit} className="search-form">
+                            <form onSubmit={handleSearchSubmit} className="search-form" role="search">
+                                <label htmlFor="home-search" className="sr-only">Search products</label>
                                 <input
-                                    type="text"
-                                    placeholder={"Search..."}
+                                    id="home-search"
+                                    type="search"
+                                    placeholder={"Search products, brands, categories..."}
                                     value={searchQuery}
                                     onChange={handleSearchChange}
                                     className="search-input" />
+                                <button type="submit" className="search-submit" aria-label="Search"><FaSearch aria-hidden="true" /></button>
                             </form>
                         </div>
                     </div>
@@ -189,7 +173,7 @@ const BackgroundPage = () => {
 
             <section className='showcase-flash'>
                 <div className="category-show">
-                    <p>Highest Rated Products</p>
+                    <h2 className="section-title">Highest Rated Products</h2>
                     <Link to={`/products?subcat=rating`}>Show More</Link>
                 </div>
                 <div className="">
@@ -199,7 +183,7 @@ const BackgroundPage = () => {
             <section className='showcase-flash'>
                 <div className="cover-up">
                     <div className="category-show">
-                        <p>Apple products</p>
+                        <h2 className="section-title">Apple products</h2>
                         <Link to={`/products?subcat=apple`}>Show More</Link>
                     </div>
                     <div className="">
@@ -209,7 +193,7 @@ const BackgroundPage = () => {
             </section>
             <section className='my-groceries'>
                 <div className="border-class">
-                    <img className='img-side' src={img1} alt="" />
+                    <img className='img-side' src={img1} alt="" loading="lazy" decoding="async" width="900" height="900" />
                     <div className="content9">
                         <h2>Groceries</h2>
                         <div className="flex">
@@ -228,7 +212,7 @@ const BackgroundPage = () => {
             </section>
             <section className='showcase-flash'>
                 <div className="category-show">
-                    <p>Clothing Isle</p>
+                    <h2 className="section-title">Clothing Isle</h2>
                     <Link to={`/products?subcat=clothing`}>Show More</Link>
                 </div>
                 <div className="">
@@ -238,7 +222,7 @@ const BackgroundPage = () => {
             </section >
             <section className="deals-section">
                 <div className="deals-image">
-                    <img src={img2} alt="Main Image" />
+                    <img src={img2} alt="Gaming console and controllers" loading="lazy" decoding="async" width="900" height="900" />
                 </div>
                 <div className="deals-content">
                     <h2>🎉 Get 10% Off on All Gaming Deals!</h2>
@@ -248,7 +232,7 @@ const BackgroundPage = () => {
             <section className='showcase-flash'>
                 <div className="cover-up">
                     <div className="category-show">
-                        <p>Gaming Station</p>
+                        <h2 className="section-title">Gaming Station</h2>
                         <Link to={`/products?subcat=video`}>Show More</Link>
                     </div>
                     <div className="">
@@ -258,7 +242,7 @@ const BackgroundPage = () => {
             </section>
             <section className='showcase-flash'>
                 <div className="category-show">
-                    <p>Don't Miss Out</p>
+                    <h2 className="section-title">Don't Miss Out</h2>
                     <Link to={`/products?subcat=sss`}>Show More</Link>
                 </div>
                 <div className="">
@@ -267,7 +251,7 @@ const BackgroundPage = () => {
             </section>
             <section className='showcase-flash'>
                 <div className="category-show">
-                    <p>Children's Style</p>
+                    <h2 className="section-title">Children's Style</h2>
                     <Link to={`/products?subcat=sss`}>Show More</Link>
                 </div>
                 <div className="">
@@ -276,7 +260,7 @@ const BackgroundPage = () => {
             </section>
             <section className='showcase-flash'>
                 <div className="category-show">
-                    <p>Laptops and Mobile Devices</p>
+                    <h2 className="section-title">Laptops and Mobile Devices</h2>
                     <Link to={`/products?subcat=sss`}>Show More</Link>
                 </div>
                 <div className="">

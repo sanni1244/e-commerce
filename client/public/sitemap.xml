@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rizzstore.vercel.app/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/groceries</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/search</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/about</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/services</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=clothing</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=drinks</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=laptop</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=phones</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=electronics</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=video</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=apple</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://rizzstore.vercel.app/products?subcat=rating</loc><changefreq>weekly</changefreq></url>
+</urlset>

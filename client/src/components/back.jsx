@@ -15,15 +15,16 @@ const Back = () => {
     
     if(!isHome && !isHome2){ 
         return (
-            <FaAngleLeft className="back-btn" onClick={() => {
+            <button type="button" className="back-btn" aria-label="Go back" onClick={() => {
                 if (window.history.length > 1) {
                     window.history.back();
                 } else {
                     window.location.href = "/";
                 } 
-            }} />
+            }}><FaAngleLeft aria-hidden="true" /></button>
         )
     }
+    return null;
 }
 
 export default Back

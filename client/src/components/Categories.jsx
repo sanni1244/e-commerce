@@ -14,14 +14,22 @@ const Categories = () => {
             <div className='ffs'>
                 {Cat1.map((category, index) => (
                     <div key={category.id} className={`category ${activeIndex === index ? 'active' : ''}`}>
-                        <h3 onClick={() => toggleSubcategories(index)}>{category.Department}</h3>
-                        <ul className={`sub-menu ${activeIndex === index ? 'active' : ''}`}>
+                        <h3>
+                            <button type="button" className="cat-toggle"
+                                aria-expanded={activeIndex === index}
+                                aria-controls={`cat-sub-${index}`}
+                                onClick={() => toggleSubcategories(index)}>
+                                {category.Department}
+                            </button>
+                        </h3>
+                        <ul id={`cat-sub-${index}`} className={`sub-menu ${activeIndex === index ? 'active' : ''}`}>
                             {category.SubCategories.map((subCategory, subIndex) => (
-                                <Link to={`/products?subcat=${encodeURIComponent(subCategory)}`}>
-                                    <li className='sublinkclass' key={subIndex}>
+                                <li className='sublinkclass' key={subIndex}>
+                                    <Link to={`/products?subcat=${encodeURIComponent(subCategory)}`}
+                                        tabIndex={activeIndex === index ? 0 : -1}>
                                         {subCategory}
-                                    </li>
-                                </Link>
+                                    </Link>
+                                </li>
                             ))}
                         </ul>
                     </div>

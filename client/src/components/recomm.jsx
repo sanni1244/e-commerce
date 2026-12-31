@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useFetchItems from '../components/pickdatabase';
 import axios from "axios";
+import empt from "../images/none.png";
 import { FaStar, FaStarHalfAlt, FaRegStar, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
@@ -57,6 +58,9 @@ const Recomm = () => {
           <div className="scroll-container">
             {/* Left Scroll Button */}
             <button
+              type="button"
+              aria-label="Scroll history left"
+              onClick={(e) => { if (e.detail === 0 && scrollContainerRef.current) scrollContainerRef.current.scrollLeft -= 280; }}
               className="scroll-btn left"
               onMouseDown={() => startScrolling(-1)}
               onMouseUp={stopScrolling}
@@ -80,12 +84,14 @@ const Recomm = () => {
                               className='img-style'
                               src={latestView.productImg[0]}
                               alt={latestView.productName}
-                              onError={(e) => { e.target.onerror = null; e.target.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/No-Image-Placeholder.svg/1665px-No-Image-Placeholder.svg.png'; }}
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => { e.target.onerror = null; e.target.src = empt; }}
                             />
                           </div>
                         ) : (
                           <div className='img-container'>
-                            <img className='img-style' src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/No-Image-Placeholder.svg/1665px-No-Image-Placeholder.svg.png" alt="No img" />
+                            <img className='img-style' src={empt} alt="" loading="lazy" />
                           </div>
                         )}
                         <div className='prod-details'>
@@ -112,6 +118,9 @@ const Recomm = () => {
 
             {/* Right Scroll Button */}
             <button
+              type="button"
+              aria-label="Scroll history right"
+              onClick={(e) => { if (e.detail === 0 && scrollContainerRef.current) scrollContainerRef.current.scrollLeft += 280; }}
               className="scroll-btn right"
               onMouseDown={() => startScrolling(1)}
               onMouseUp={stopScrolling}

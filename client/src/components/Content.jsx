@@ -15,11 +15,15 @@ const Content = ({ item, discount, discountVal }) => (
                         className='img-style'
                         src={item.productImg[0]}  
                         alt={item.productName}
-                        onError={(e) => { e.target.onerror = null; e.target.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/No-Image-Placeholder.svg/1665px-No-Image-Placeholder.svg.png'; }}
+                        loading="lazy"
+                        decoding="async"
+                        width="200"
+                        height="160"
+                        onError={(e) => { e.target.onerror = null; e.target.src = empt; }}
                     />
                 </div>
             ) : (
-                <div className='img-container'><img className='img-style' src={empt} alt="No img" /></div>
+                <div className='img-container'><img className='img-style' src={empt} alt="" loading="lazy" decoding="async" width="200" height="160" /></div>
             )}
             <div className='prod-details'>
                 <div className="cot-tain">
@@ -32,7 +36,8 @@ const Content = ({ item, discount, discountVal }) => (
                 </div>
                 <span>
                     <p className='fg'>
-                        
+                        <span className="sr-only">Rated {Number(item.productRatings) || 0} out of 5. </span>
+                        <span aria-hidden="true">
                         {[...Array(Math.floor(item.productRatings))].map((_, index) => (
                             <FaStar key={index} className='color-stars' />
                         ))}
@@ -40,10 +45,11 @@ const Content = ({ item, discount, discountVal }) => (
                         {[...Array(5 - Math.ceil(item.productRatings))].map((_, index) => (
                             <FaRegStar key={index} className='color-stars' />
                         ))}
+                        </span>
                         {discount ?
                             <>
                                 <b className="prd-price discount-price ">{item.productPrice ? '₦' + item.productPrice.toLocaleString() : 'Unavailable'}</b>
-                                <span className="prd-price prd-price1">{'₦' + (item.productPrice + ((item.productPrice * discountVal / 100) || (item.productPrice * 10 / 100))).toLocaleString()}</span>
+                                <span className="sr-only">Was </span><span className="prd-price prd-price1">{'₦' + (item.productPrice + ((item.productPrice * discountVal / 100) || (item.productPrice * 10 / 100))).toLocaleString()}</span>
                             </>
                             :
                             <b className="prd-price">{item.productPrice ? '₦' + item.productPrice.toLocaleString() : 'Unavailable'}</b>

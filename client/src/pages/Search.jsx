@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Content from '../components/Content.jsx';
-import { Loading1, Error1, Not1 } from '../components/Loading.jsx';
+import { Error1, Not1 } from '../components/Loading.jsx';
+import { SkeletonGrid } from '../components/Skeleton';
 import useFetchItems from '../components/pickdatabase';
 
 const SearchPage = () => {
@@ -24,7 +25,7 @@ const SearchPage = () => {
     );
 
   if (loading) {
-    return(<Loading1 />)
+    return(<SkeletonGrid count={12} wide title />)
   }
 
   if (error) {
@@ -41,9 +42,12 @@ const SearchPage = () => {
 
   return (
     <div className='searching'>
+      <h1 className="sr-only">Search products</h1>
+      <label htmlFor="search-page-input" className="sr-only">Search products</label>
       <input
-        type="text"
-        placeholder="Search..."
+        id="search-page-input"
+        type="search"
+        placeholder="Search products, brands, categories..."
         value={searchQuery}
         className="searchbar"
         onChange={handleSearchChange}
@@ -59,7 +63,7 @@ const SearchPage = () => {
 
         :
         <div>
-          <center><h2>{searchQuery.toUpperCase()}</h2></center>
+          <h2 className="page-title" aria-live="polite">{filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'} for “{searchQuery}”</h2>
           <div className='showcasecontainer'>
             {filteredProducts.map((item, index) => (
               <div className='productCard wider-container' key={index}>

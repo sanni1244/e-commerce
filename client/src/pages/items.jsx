@@ -9,7 +9,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { GrFormEdit } from "react-icons/gr";
 import useFetchItems from '../components/pickdatabase';
 import axios from "axios";
-import { Loading1, Error1, Not1 } from "../components/Loading";
+import { Error1, Not1 } from "../components/Loading";
+import { SkeletonDetail } from "../components/Skeleton";
+import { notifyCartChanged } from "../components/session";
+import { setDescription, setSocialTitle, setSocialImage, setJsonLd, SITE_URL } from "../components/seo";
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
 
@@ -63,9 +66,36 @@ const Items = () => {
     }, []);
     useEffect(() => { }, [items]);
 
+    const currentItem = items.find((product) => product.productId === itemId);
+    useEffect(() => {
+        if (!currentItem) return undefined;
+        const images = (currentItem.productImg || []).filter((img) => img);
+        document.title = "Buyverse: " + currentItem.productName;
+        setDescription(currentItem.productDescription);
+        setSocialTitle(currentItem.productName + " | Buyverse");
+        setSocialImage(images[0]);
+        setJsonLd('product-jsonld', {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: currentItem.productName,
+            image: images,
+            description: currentItem.productDescription,
+            sku: currentItem.productId,
+            brand: currentItem.productBrand ? { "@type": "Brand", name: currentItem.productBrand } : undefined,
+            offers: currentItem.productPrice ? {
+                "@type": "Offer",
+                url: `${SITE_URL}/items?item=${encodeURIComponent(currentItem.productId)}`,
+                priceCurrency: "NGN",
+                price: currentItem.productPrice,
+                availability: currentItem.productAvailability ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+            } : undefined
+        });
+        return () => { setJsonLd('product-jsonld', null); };
+    }, [currentItem]);
+
 
     if (loading) {
-        return (<Loading1 />);
+        return (<SkeletonDetail />);
     }
 
     if (error) {
@@ -160,6 +190,7 @@ const Items = () => {
                 console.log(response.data);
                 setErrorMessage('Successfully added to cart!');
                 setAlternate(!alternate);
+                notifyCartChanged();
             }
             catch (error) {
                 if (error.response.status === 400) {
@@ -187,6 +218,7 @@ const Items = () => {
             console.log(response.data);
             setErrorMessage('Item removed from cart');
             setAlternate(!alternate);
+            notifyCartChanged();
         } catch (error) {
             console.error('Error removing item:', error);
             setErrorMessage('Something went wrong!');
@@ -203,20 +235,20 @@ const Items = () => {
                         <div className='bk' key={index}>
                             <div className="grid-items">
                                 <div className="slider">
-                                    <button className="prev" onClick={() => prevSlide(item)}>
+                                    <button type="button" className="prev" aria-label="Previous image" onClick={() => prevSlide(item)}>
                                         &#10094;
                                     </button>
-                                    <button className="next" onClick={() => nextSlide(item)}>
+                                    <button type="button" className="next" aria-label="Next image" onClick={() => nextSlide(item)}>
                                         &#10095;
                                     </button>
                                     {item.productImg && item.productImg.map((image, index) => (
                                         image !== "" && (
-                                            <img key={index} alt={item.productName} className={index === currentIndex ? 'slide active2' : 'slide'} src={image} />
+                                            <img key={index} alt={`${item.productName} (${index + 1} of ${item.productImg.filter((img) => img).length})`} className={index === currentIndex ? 'slide active2' : 'slide'} src={image} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
                                         )
                                     ))}
                                 </div>
                                 <div className="center-stage">
-                                    <div className=""><h2 id={document.title = "Buyverse: " + item.productName}>{item.productName}</h2></div>
+                                    <div className=""><h1 className="product-title">{item.productName}</h1></div>
                                     <div>
                                         <small>Brand: <Link to={`/search?query=${item.productBrand}`}>{item.productBrand || "None"}</Link> &nbsp;&nbsp;
                                             {loggedInUser === "admin" ? <Link to={`/edit?myid=${item.productId}`}><GrFormEdit style={{ color: "black" }} /></Link> : ""}</small> &nbsp;&nbsp;&nbsp;
@@ -269,13 +301,13 @@ const Items = () => {
                                         </i>
 
                                     </p>
-                                    <p className="counter">
-                                        <span className="decrement" onClick={selectedValue > 1 ? () => setSelectedValue(selectedValue - 1) : null}>-</span>
-                                        <span className="value">{selectedValue}</span>
-                                        <span className="increment" onClick={() => setSelectedValue(selectedValue + 1)}>+</span>
+                                    <p className="counter" role="group" aria-label="Quantity">
+                                        <button type="button" className="decrement" aria-label="Decrease quantity" disabled={selectedValue <= 1} onClick={selectedValue > 1 ? () => setSelectedValue(selectedValue - 1) : null}>-</button>
+                                        <span className="value" aria-live="polite">{selectedValue}</span>
+                                        <button type="button" className="increment" aria-label="Increase quantity" onClick={() => setSelectedValue(selectedValue + 1)}>+</button>
                                     </p>
                                     <button className={`button ${alternate ? 'add-to-cart' : 'item-added'}`} onClick={alternate ? () => addContent() : () => removeContent()}>{alternate ? "Add to Cart" : "Item added"}</button>
-                                    <span class={errorMessage ? 'error-message' : ''}>
+                                    <span className={errorMessage ? 'error-message' : ''} role="status" aria-live="polite">
                                         {errorMessage}
                                     </span>
                                     <br />
@@ -298,7 +330,7 @@ const Items = () => {
                                             let imageElements = [];
                                             for (let i = 0; i < item.itemImage.length; i++) {
                                                 imageElements.push(
-                                                    <img key={i} className="img-size2" src={item.itemImage[i]} alt="" />
+                                                    <img key={i} className="img-size2" src={item.itemImage[i]} alt="" loading="lazy" decoding="async" />
                                                 );
                                             }
                                             return imageElements;
@@ -313,7 +345,9 @@ const Items = () => {
                                 <div className="cmmt-section">
                                     <center><h2 className="comment-heading">Leave a comment</h2></center>
                                     <form className="comment-form" onSubmit={handleComment}>
+                                        <label htmlFor="review-text" className="sr-only">Your review</label>
                                         <textarea className="tx-ar"
+                                            id="review-text"
                                             value={comment}
                                             maxLength={850}
                                             required
@@ -321,13 +355,15 @@ const Items = () => {
                                             onChange={(e) => setComment(e.target.value)}
                                             placeholder="Enter your comment...."
                                         ></textarea>
-                                        <div className="rating-container">
-                                            <span>Rate this item:</span>
+                                        <div className="rating-container" role="group" aria-label="Rate this item">
+                                            <span aria-hidden="true">Rate this item:</span>
                                             {[...Array(5)].map((_, index) => (
-                                                <i key={index}
+                                                <button type="button" key={index}
                                                     className={`rating-star ${index < rating ? 'active' : ''}`}
+                                                    aria-label={`${index + 1} star${index ? 's' : ''}`}
+                                                    aria-pressed={Math.round(rating) === index + 1}
                                                     onClick={() => setRating(index + 1)}
-                                                ><FaStar /></i>
+                                                ><FaStar aria-hidden="true" /></button>
                                             ))}
                                         </div>
                                         <button className="button" type="submit">Submit</button>

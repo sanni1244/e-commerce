@@ -36,7 +36,7 @@ const Register = () => {
   return (
     <div className="logcont">
       <div className="card">
-        <center><h2>Register</h2></center>
+        <h1 className="auth-title">Register</h1>
         <form onSubmit={handleSubmit}>
           <input
             className="input"
@@ -44,6 +44,8 @@ const Register = () => {
             minLength={4}
             required
             placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
@@ -53,6 +55,8 @@ const Register = () => {
             minLength={4}
             required
             placeholder="Password"
+            aria-label="Password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />

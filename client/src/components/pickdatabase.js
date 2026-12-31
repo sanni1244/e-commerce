@@ -4,34 +4,66 @@ const loggedInUser = localStorage.getItem('loggedInUser');
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
 
+// One catalogue request per page load, shared by every section that needs it.
+let itemsCache = null;
+let itemsRequest = null;
+const loadItems = () => {
+    if (!itemsRequest) {
+        itemsRequest = axios.post(`${SERVER_URL}/paste`)
+            .then((response) => {
+                itemsCache = response.data;
+                return response.data;
+            })
+            .catch((error) => {
+                itemsRequest = null;
+                throw error;
+            });
+    }
+    return itemsRequest;
+};
+
+// Sections that mount together share one user request instead of sending one each.
+let userRequest = null;
+const loadUser = () => {
+    if (!userRequest) {
+        userRequest = axios.get(`${SERVER_URL}/cart/buy?myusername=${loggedInUser}`);
+        userRequest.then(() => { userRequest = null; }, () => { userRequest = null; });
+    }
+    return userRequest;
+};
+
 const useFetchItems = () => {
-    const [items, setItems] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [items, setItems] = useState(itemsCache || []);
+    const [loading, setLoading] = useState(!itemsCache);
     const [error, setError] = useState(null);
     const [user, setUserDetails] = useState([]);
 
     useEffect(() => {
+        let active = true;
         const fetchData = async () => {
             try {
-                const response = await axios.post(`${SERVER_URL}/paste`);
-                setItems(response.data);
+                const data = await loadItems();
+                if (!active) return;
+                setItems(data);
                 setLoading(false);
             } catch (error) {
                 console.error('Error fetching items:', error);
+                if (!active) return;
                 setError(error);
                 setLoading(false);
             }
         };
-        
+
         const getUser = async () => {
             if(loggedInUser){
-                try { 
-                    const response = await axios.get(`${SERVER_URL}/cart/buy?myusername=${loggedInUser}`);
+                try {
+                    const response = await loadUser();
+                    if (!active) return;
                     setUserDetails(response.data);
-                    setLoading(false);
                 }
                 catch (error) {
                     console.log(error)
+                    if (!active) return;
                     setError(error);
                     setLoading(false);
                 }
@@ -40,6 +72,7 @@ const useFetchItems = () => {
         getUser()
 
         fetchData();
+        return () => { active = false; };
     }, []);
 
     return { items, loading, error, user };

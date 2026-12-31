@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Content from './Content';
-import { Error1, Loading1, Not1 } from './Loading';
+import { Error1, Not1 } from './Loading';
+import { SkeletonGrid } from './Skeleton';
 import useFetchItems from './pickdatabase';
 
 const Random = ({ gold }) => {
@@ -35,7 +36,7 @@ const Random = ({ gold }) => {
         const gaming = Object.values(items).flat().filter(item => item.productSubCategory === 'Gaming and Peripherals');
         setGame(shuffleArray(gaming));
 
-        const shuffledItems11 = shuffleArray(items);
+        const shuffledItems11 = shuffleArray([...items]);
         const highprice = shuffledItems11.sort((a, b) => b.productRatings - a.productRatings);
         sethighprice(highprice);
 
@@ -54,7 +55,7 @@ const Random = ({ gold }) => {
     };
 
     if (loading) {
-        return (<Loading1 />);
+        return (<SkeletonGrid count={4} />);
     }
 
     if (error) {

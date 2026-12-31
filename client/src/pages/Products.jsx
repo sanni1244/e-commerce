@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import useFetchItems from '../components/pickdatabase';
 import Content from '../components/Content.jsx';
-import { Loading1, Error1, Not1 } from '../components/Loading';
+import { Error1, Not1 } from '../components/Loading';
+import { SkeletonGrid } from '../components/Skeleton';
+import { setDescription } from '../components/seo';
 
 
 function Products() {
@@ -90,10 +92,13 @@ function Products() {
         }
     }, [items, subcat, loading, error]);
     document.title = "Buyverse: " + subcat1 || "Buyverse: Products category";
+    useEffect(() => {
+        if (subcat1) setDescription(`Shop ${subcat1} at Buyverse by Rizz Store. Compare prices in naira, read reviews and order online.`);
+    }, [subcat1]);
 
 
     if (loading) {
-        return (<Loading1/>);
+        return (<SkeletonGrid count={12} wide title />);
     }
 
     if (error) {
@@ -118,7 +123,8 @@ function Products() {
 
     return (
         <div>
-            <center><h2>{subcat1.toUpperCase()}</h2></center> <br />
+            <h1 className="page-title">{subcat1}</h1>
+            <p className="page-subtitle">{shuffledItems.length} {shuffledItems.length === 1 ? 'product' : 'products'}</p>
             <div className='showcasecontainer'>
                 {shuffledItems.map((item, index) => (
                     <div className='productCard wider-container' key={index}>

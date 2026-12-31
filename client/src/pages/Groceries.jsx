@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Content from '../components/Content';
 import useFetchItems from '../components/pickdatabase';
-import cart from '../images/cart.jpg'
-import con1 from '../images/con1.jpg'
-import con2 from '../images/con2.jpg'
-import con3 from '../images/con3.jpg'
-import con8 from '../images/con8.jpg'
-import { Loading1, Error1, Not1 } from '../components/Loading.jsx';
+import cart from '../images/cart.webp'
+import con1 from '../images/con1.webp'
+import con2 from '../images/con2.webp'
+import con3 from '../images/con3.webp'
+import con8 from '../images/con8.webp'
+import { Error1, Not1 } from '../components/Loading.jsx';
+import { SkeletonGrid } from '../components/Skeleton';
 
 function GroceriesPage() {
     document.title = "Buyverse: Groceries for you";
@@ -36,7 +37,7 @@ function GroceriesPage() {
     }, [items]);
 
     if (loading) {
-      return(<Loading1 />)
+      return(<SkeletonGrid count={8} title />)
     }
   
     if (error) {
@@ -49,11 +50,11 @@ function GroceriesPage() {
 
     return (
         <div className='groceries-order'> 
-            <h1 style={{marginLeft: "5rem"}}>Food, Home, Health and Beauty</h1>
+            <h1 className="page-title groceries-title">Food, Home, Health and Beauty</h1>
             <section id="drinks-section">
                 <div className='branch'>
-                    <h4>Drinks, Wine & Liquor</h4>
-                    <img className='lostfile' src={con1} alt="Drinks" />
+                    <h2 className="branch-title">Drinks, Wine & Liquor</h2>
+                    <img className='lostfile' loading="lazy" decoding="async" width="800" height="600" src={con1} alt="Drinks" />
                 </div>
                 <div className='showcaseheader'>
                     <div className='showcasecontainer'>
@@ -68,8 +69,8 @@ function GroceriesPage() {
 
             <section id="snacks-section">
                 <div className='branch'>
-                    <h4>Snacks and Junks</h4>
-                    <img className='lostfile' src={con8} alt="Junks and items" />
+                    <h2 className="branch-title">Snacks and Junks</h2>
+                    <img className='lostfile' loading="lazy" decoding="async" width="800" height="600" src={con8} alt="Junks and items" />
                 </div>
                 <div className='showcaseheader'>
                     <div className='showcasecontainer'>
@@ -83,8 +84,8 @@ function GroceriesPage() {
             </section>
             <section id="food-section">
                 <div className='branch'>
-                    <h4>Food Stuff</h4>
-                    <img className='lostfile' src={cart} alt="Food" />
+                    <h2 className="branch-title">Food Stuff</h2>
+                    <img className='lostfile' loading="lazy" decoding="async" width="800" height="600" src={cart} alt="Food" />
                 </div>
                 <div className='showcaseheader'>
                     <div className='showcasecontainer'>
@@ -100,8 +101,8 @@ function GroceriesPage() {
 
             <section id="perfumes-section">
                 <div className='branch'>
-                    <h4>Fragrance</h4>
-                    <img className='lostfile' src={con2} alt="Fragrances" />
+                    <h2 className="branch-title">Fragrance</h2>
+                    <img className='lostfile' loading="lazy" decoding="async" width="800" height="600" src={con2} alt="Fragrances" />
                 </div>
                 <div className='showcaseheader'>
                         <div className='showcasecontainer'>
@@ -116,8 +117,8 @@ function GroceriesPage() {
 
             <section id="household-section">
                 <div className='branch'>
-                    <h4>Household care</h4>
-                    <img className='lostfile' src={con3} alt="House care" />
+                    <h2 className="branch-title">Household care</h2>
+                    <img className='lostfile' loading="lazy" decoding="async" width="800" height="600" src={con3} alt="House care" />
                 </div>
                 <div className='showcaseheader'>
                     <div className='showcasecontainer'>

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /edit
+Disallow: /create
+Disallow: /Delete
+Disallow: /display
+Disallow: /profile
+Disallow: /buy
+
+Sitemap: https://rizzstore.vercel.app/sitemap.xml

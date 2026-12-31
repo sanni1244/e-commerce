@@ -5,7 +5,8 @@ import Settings from '../components/Settings';
 import useFetchItems from '../components/pickdatabase';
 import OrderDate from '../components/orderDate';
 import Userinfo from '../components/userinfo';
-import { Loading1, Error1 } from '../components/Loading';
+import { Error1 } from '../components/Loading';
+import { SkeletonList } from '../components/Skeleton';
 
 const loggedInUser = localStorage.getItem('loggedInUser');
 
@@ -23,7 +24,7 @@ const Profile = () => {
   };
 
   if (loading) {
-    return (<Loading1/>);
+    return (<SkeletonList count={4} />);
   }
 
   if (error) {

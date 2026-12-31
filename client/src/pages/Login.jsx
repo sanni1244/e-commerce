@@ -39,12 +39,15 @@ const Login = () => {
   return (
     <div className="logcont">
       <div className="card">
-        <center><h2>Login</h2></center>
+        <h1 className="auth-title">Login</h1>
         <form onSubmit={handleSubmit}>
           <input
             className="input"
             type="text"
             placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
+            required
             value={username}
             onChange={(e) => { setUsername(e.target.value); setMessage(null); }} // Clear message on input change
           />
@@ -52,11 +55,14 @@ const Login = () => {
             className="input"
             type="password"
             placeholder="Password"
+            aria-label="Password"
+            autoComplete="current-password"
+            required
             value={password}
             onChange={(e) => { setPassword(e.target.value); setMessage(null); }} // Clear message on input change
           /><br />
           {message && (
-            <center className={`message ${message.type}`}>
+            <center className={`message ${message.type}`} role="status">
               {message.text}
             </center>
           )}
