@@ -13,7 +13,7 @@ const Categories = () => {
         <div className='CategoryContainer'>
             <div className='ffs'>
                 {Cat1.map((category, index) => (
-                    <div key={category.id} className={`category ${activeIndex === index ? 'active' : ''}`}>
+                    <div key={category.Department} className={`category ${activeIndex === index ? 'active' : ''}`}>
                         <h3>
                             <button type="button" className="cat-toggle"
                                 aria-expanded={activeIndex === index}

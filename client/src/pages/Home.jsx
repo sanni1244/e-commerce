@@ -1,34 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import background from '../images/img.webp';
 import img1 from '../images/img1.webp';
 import img2 from '../images/img2.webp';
-import logo from '../images/logo.webp';
-import { CSSTransition } from 'react-transition-group';
-import { MdOutlineLaptopChromebook, MdElectricalServices, MdLogin, MdLogout } from "react-icons/md";
-import { FaChevronDown, FaUser, FaTimes, FaSearch } from 'react-icons/fa';
+import { MdOutlineLaptopChromebook, MdElectricalServices, MdOutlineChair, MdOutlinePets, MdOutlineChildFriendly, MdOutlineHandyman, MdDirectionsCar, MdOutlineSportsSoccer, MdOutlineSpa } from "react-icons/md";
+import { FaSearch, FaAppleAlt } from 'react-icons/fa';
 import { GiWineBottle } from "react-icons/gi";
-import { TiShoppingCart } from "react-icons/ti";
 import { IoShirt, IoGameController } from "react-icons/io5";
 import { BsPhone } from "react-icons/bs";
-import Categories from '../components/Categories';
+import { TbHeartHandshake } from "react-icons/tb";
 import Random from '../components/random';
-import { verifySession, useCart } from '../components/session';
 
 const BackgroundPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [isOpen, setIsOpen] = useState(false);
-    const h1 = localStorage.getItem('loggedInUser');
-    const hr = localStorage.getItem('hdfe');
-    const [change, setChange] = useState(true);
-    const cartItems = useCart(h1);
-    const cartCount = (cartItems && cartItems.cart && cartItems.cart.length) || 0;
     const navigate = useNavigate();
     document.title = "Buyverse: Your Shopping world!";
 
-    useEffect(() => {
-        verifySession(h1, hr);
-    }, [])
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
@@ -38,67 +25,9 @@ const BackgroundPage = () => {
     const handleSearchChange = (e) => {
         setSearchQuery(e.target.value);
     };
-    const toggleMenu = () => {
-        setIsOpen(!isOpen);
-    };
-
-    const handleLogout = () => {
-        localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('hdfe');
-        setChange(!change)
-    };
 
     return (
         <div className='container'>
-            <nav aria-label="Main">
-                <div className='nav-bar'>
-                    <div className="logo">
-                        <img src={logo} alt="Buyverse" width="80" height="66" />
-                        {/* <span className='buyverse'>Buyverse</span> */}
-                    </div>
-                    <div className='category123'>
-                        <button type="button" className="sss11" onClick={toggleMenu}
-                            aria-expanded={isOpen} aria-controls="home-categories"
-                            aria-label={isOpen ? 'Close categories' : 'Categories'}>
-                            {isOpen ? <><FaTimes aria-hidden="true" /></> : <><FaChevronDown aria-hidden="true" /> <span>Categories</span></>}
-                        </button>
-                        <CSSTransition in={isOpen} timeout={300}
-                            classNames="fade"
-                            unmountOnExit>
-                            <div className='cat-hold' id="home-categories"><Categories /></div>
-                        </CSSTransition>
-                    </div>
-                    <div className="link">
-                        <ul>
-                            <li><Link to="/about" className="nav-link"> About</Link></li>
-                            <li><Link to="/services" className="nav-link"> Services</Link></li>
-                            {!h1 && (
-                                <>
-                                    <li className="logoutin"><Link to="/login" className="nav-link">
-                                        Log in
-                                    </Link></li>
-                                    <li className="logoutin"><Link to="/register" className="nav-link">
-                                        Sign up
-                                    </Link></li>
-                                    <li className="logoutnow"><Link title='Login' aria-label="Log in" to={"/login"}><span className='hot-prof'><MdLogin aria-hidden="true" /></span></Link></li>
-                                </>
-                            )}
-                            {h1 && (
-                                <>
-                                    <li className="logoutin"><Link to="/login" className="nav-link" onClick={handleLogout}>
-                                        Log out
-                                    </Link></li>
-                                    <li className="logoutnow"><Link to="/login" title='Logout' aria-label="Log out" onClick={handleLogout}><span className='nav-link'><MdLogout aria-hidden="true" /></span></Link></li>
-                                </>)}
-                        </ul>
-                    </div>
-                    <div className="user">
-                        <Link to={"/search"} aria-label="Search products"><span className='hot-prof homesearch'><FaSearch aria-hidden="true" /></span></Link>
-                        {h1 ? <Link to={"/profile"} aria-label={`Your profile (${h1.toLowerCase()})`}><span className='hot-prof hot-prof1'><b>{h1.toLowerCase()}</b> <FaUser aria-hidden="true" /></span></Link> : null}
-                        <Link to={"/buy"} aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}><span className='hot-prof hot-prof1 homebuy'><TiShoppingCart aria-hidden="true" /> {(cartItems.cart && <>({cartItems.cart.length})</>) || 0}</span></Link>
-                    </div>
-                </div>
-            </nav>
             <section className='hero-section'>
                 <div className="background-container">
                     <img src={background}
@@ -165,6 +94,60 @@ const BackgroundPage = () => {
                         <div className="box-cat bb2">
                             <IoGameController className='cat-icon' />
                             <span>Video Game</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Home and Living")}`}>
+                        <div className="box-cat">
+                            <MdOutlineChair className='cat-icon' aria-hidden="true" />
+                            <span>Home and living</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Beauty and Personal Care")}`}>
+                        <div className="box-cat">
+                            <MdOutlineSpa className='cat-icon' aria-hidden="true" />
+                            <span>Beauty and care</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Baby and Kids")}`}>
+                        <div className="box-cat">
+                            <MdOutlineChildFriendly className='cat-icon' aria-hidden="true" />
+                            <span>Baby and kids</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Fresh fruit and vegetables")}`}>
+                        <div className="box-cat">
+                            <FaAppleAlt className='cat-icon' aria-hidden="true" />
+                            <span>Fresh produce</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Sports and fitness")}`}>
+                        <div className="box-cat">
+                            <MdOutlineSportsSoccer className='cat-icon' aria-hidden="true" />
+                            <span>Sports and fitness</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Tools and DIY")}`}>
+                        <div className="box-cat">
+                            <MdOutlineHandyman className='cat-icon' aria-hidden="true" />
+                            <span>Tools and DIY</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Automobile")}`}>
+                        <div className="box-cat">
+                            <MdDirectionsCar className='cat-icon' aria-hidden="true" />
+                            <span>Cars and auto</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=${encodeURIComponent("Pets and Animals")}`}>
+                        <div className="box-cat">
+                            <MdOutlinePets className='cat-icon' aria-hidden="true" />
+                            <span>Pets and animals</span>
+                        </div>
+                    </Link>
+                    <Link to={`/products?subcat=adult`}>
+                        <div className="box-cat box-adult">
+                            <TbHeartHandshake className='cat-icon' aria-hidden="true" />
+                            <span>Adults only (18+)</span>
                         </div>
                     </Link>
 
@@ -237,6 +220,26 @@ const BackgroundPage = () => {
                     </div>
                     <div className="">
                         <Random gold={"gaming"} />
+                    </div>
+                </div>
+            </section>
+            <section className='showcase-flash'>
+                <div className="category-show">
+                    <h2 className="section-title">New in Home and Living</h2>
+                    <Link to={`/products?subcat=${encodeURIComponent("Home and Living")}`}>Show More</Link>
+                </div>
+                <div className="">
+                    <Random gold={"home"} />
+                </div>
+            </section>
+            <section className='showcase-flash'>
+                <div className="cover-up">
+                    <div className="category-show">
+                        <h2 className="section-title">Beauty and Personal Care</h2>
+                        <Link to={`/products?subcat=${encodeURIComponent("Beauty and Personal Care")}`}>Show More</Link>
+                    </div>
+                    <div className="">
+                        <Random gold={"beauty"} />
                     </div>
                 </div>
             </section>

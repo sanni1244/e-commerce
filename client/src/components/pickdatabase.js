@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { refreshPrice } from './pricing';
 const loggedInUser = localStorage.getItem('loggedInUser');
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
@@ -9,10 +10,16 @@ let itemsCache = null;
 let itemsRequest = null;
 const loadItems = () => {
     if (!itemsRequest) {
-        itemsRequest = axios.post(`${SERVER_URL}/paste`)
-            .then((response) => {
-                itemsCache = response.data;
-                return response.data;
+        const extra = import('../resources/catalogExtra.json')
+            .then((mod) => mod.default || mod)
+            .catch(() => []);
+        itemsRequest = Promise.all([axios.post(`${SERVER_URL}/paste`), extra])
+            .then(([response, extraItems]) => {
+                const dbItems = (Array.isArray(response.data) ? response.data : []).map(refreshPrice);
+                const ids = new Set(dbItems.map((item) => item.productId));
+                const merged = dbItems.concat(extraItems.filter((item) => !ids.has(item.productId)));
+                itemsCache = merged;
+                return merged;
             })
             .catch((error) => {
                 itemsRequest = null;

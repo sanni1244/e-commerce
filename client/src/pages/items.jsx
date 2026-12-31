@@ -12,6 +12,8 @@ import axios from "axios";
 import { Error1, Not1 } from "../components/Loading";
 import { SkeletonDetail } from "../components/Skeleton";
 import { notifyCartChanged } from "../components/session";
+import { placeholderFor, realImages } from "../components/placeholder";
+import { AdultGate, isAdultItem } from "../components/adult";
 import { setDescription, setSocialTitle, setSocialImage, setJsonLd, SITE_URL } from "../components/seo";
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
@@ -231,19 +233,25 @@ const Items = () => {
             {items.map((item, index) => {
                 if (item.productId === itemId) {
                     count++;
-                    return (
+                    const Wrap = isAdultItem(item) ? AdultGate : React.Fragment;
+                    return (<Wrap key={index}>
                         <div className='bk' key={index}>
                             <div className="grid-items">
                                 <div className="slider">
+                                    {realImages(item).length > 1 && (<>
                                     <button type="button" className="prev" aria-label="Previous image" onClick={() => prevSlide(item)}>
                                         &#10094;
                                     </button>
                                     <button type="button" className="next" aria-label="Next image" onClick={() => nextSlide(item)}>
                                         &#10095;
                                     </button>
+                                    </>)}
+                                    {realImages(item).length === 0 && (
+                                        <img alt={item.productName} className="slide active2" src={placeholderFor(item)} />
+                                    )}
                                     {item.productImg && item.productImg.map((image, index) => (
                                         image !== "" && (
-                                            <img key={index} alt={`${item.productName} (${index + 1} of ${item.productImg.filter((img) => img).length})`} className={index === currentIndex ? 'slide active2' : 'slide'} src={image} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+                                            <img key={index} alt={`${item.productName} (${index + 1} of ${item.productImg.filter((img) => img).length})`} className={index === currentIndex ? 'slide active2' : 'slide'} src={image} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" onError={(e) => { e.target.onerror = null; e.target.src = placeholderFor(item); }} />
                                         )
                                     ))}
                                 </div>
@@ -416,7 +424,7 @@ const Items = () => {
                             </section>
                             <Recomm />
                         </div>
-                    )
+                    </Wrap>)
                 }
                 else { return null; }
             })}

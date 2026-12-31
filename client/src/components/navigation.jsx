@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { CSSTransition } from 'react-transition-group';
 import { Link, useLocation } from 'react-router-dom';
-import { FaBars, FaUser, FaTimes, FaSearch } from 'react-icons/fa';
-import { TiShoppingCart } from "react-icons/ti";
-import { MdLogin, MdLogout } from "react-icons/md";
+import { FaBars, FaRegUser, FaTimes, FaSearch } from 'react-icons/fa';
+import { FiShoppingCart } from "react-icons/fi";
 import Categories from './Categories';
 import logo from '../images/logo.webp';
 import { verifySession, useCart } from './session';
@@ -14,9 +13,9 @@ const Navbar = () => {
     const hr = localStorage.getItem('hdfe');
     const [change, setChange] = useState(true);
     const location = useLocation();
-    const isHomePage = location.pathname === '/';
-    const cartItems = useCart(isHomePage ? null : h1, location.pathname);
+    const cartItems = useCart(h1, location.pathname);
     const cartCount = (cartItems && cartItems.cart && cartItems.cart.length) || 0;
+    const isActive = (path) => location.pathname === path;
 
     useEffect(() => {
         verifySession(h1, hr);
@@ -26,9 +25,12 @@ const Navbar = () => {
         setIsOpen(false);
     }, [location.pathname, location.search]);
 
-    const toggleMenu = () => {
-        setIsOpen(!isOpen);
-    };
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen]);
 
     const handleLogout = () => {
         localStorage.removeItem('loggedInUser');
@@ -37,58 +39,51 @@ const Navbar = () => {
     };
 
     return (
-        <nav className={isHomePage ? 'hidden' : ''} aria-label="Main">
+        <nav className="site-nav" aria-label="Main">
             <div className='nav-bar'>
-                <Link to={"/"} aria-label="Buyverse home">
-                <div className="logo">
-                    <img src={logo} alt="" width="80" height="66" />
-                    <span className='buyverse'>Buyverse</span>
-                </div>
-                </Link>
-                <div className='category123'>
-                    <button type="button" className="sss11" onClick={toggleMenu}
-                        aria-expanded={isOpen} aria-controls="nav-categories"
-                        aria-label={isOpen ? 'Close categories' : 'Open categories'}>
-                        {isOpen ? <><FaTimes aria-hidden="true" /></> : <><FaBars aria-hidden="true" /></>}
-                    </button>
-                    <CSSTransition in={isOpen} timeout={300}
-                        classNames="fade"
-                        unmountOnExit>
-                        <div className='cat-hold' id="nav-categories"><Categories /></div>
-                    </CSSTransition>
-                </div>
-                <div className="link">
-                    <ul>
-                        <li className="zxder"><Link to="/" className={`nav-link ${location.pathname === '/' ? 'active-link' : ''}`}> Home</Link></li>
-                        <li><Link to="/about" className={`nav-link ${location.pathname === '/about' ? 'active-link' : ''}`} aria-current={location.pathname === '/about' ? 'page' : undefined}> About</Link></li>
-                        <li><Link to="/services" className={`nav-link ${location.pathname === '/services' ? 'active-link' : ''}`} aria-current={location.pathname === '/services' ? 'page' : undefined}> Services</Link></li>
-                        {!h1 && (
-                            <>
-                                <li className="logoutin"><Link to="/login" className="nav-link">
-                                    Log in
-                                </Link></li>
-                                <li className="logoutin"><Link to="/register" className="nav-link">
-                                    Sign up
-                                </Link></li>
-                                <li className="logoutnow"><Link title='Login' aria-label="Log in" to={"/login"}><span className='hot-prof'><MdLogin aria-hidden="true" /></span></Link></li>
-                            </>
-                        )}
-                        {h1 && (
-                            <>
-                                <li className="logoutin"><Link to="/login" className="nav-link" onClick={handleLogout}>
-                                    Log out
-                                </Link></li>
-                                <li className="logoutnow"><Link to="/login" title='Logout' aria-label="Log out" onClick={handleLogout}><span className='nav-link'><MdLogout aria-hidden="true" /></span></Link></li>
+                <button type="button" className="nav-menu-btn" onClick={() => setIsOpen(!isOpen)}
+                    aria-expanded={isOpen} aria-controls="nav-panel"
+                    aria-label={isOpen ? 'Close menu' : 'Open menu'}>
+                    {isOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+                    <span className="nav-menu-label">Categories</span>
+                </button>
 
-                            </>)}
-                    </ul>
-                </div>
-                <div className="user">
-                    <Link to={"/search"} aria-label="Search products"><span className='hot-prof homesearch'><FaSearch aria-hidden="true" /></span></Link>
-                    {h1 ? <Link to={"/profile"} aria-label={`Your profile (${h1.toLowerCase()})`}><span className='hot-prof hot-prof1'><b>{h1.toLowerCase()}</b> <FaUser aria-hidden="true" /></span></Link> : null}
-                    <Link to={"/buy"} aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}><span className='hot-prof hot-prof1 homebuy'><TiShoppingCart aria-hidden="true" /> {(cartItems.cart && <>({cartItems.cart.length})</>)  || 0}</span></Link>
+                <Link to={"/"} className="nav-logo" aria-label="Buyverse home">
+                    <img src={logo} alt="" width="40" height="33" />
+                    <span className='buyverse'>Buyverse</span>
+                </Link>
+
+                <ul className="nav-links">
+                    <li><Link to="/about" className={isActive('/about') ? 'active-link' : ''} aria-current={isActive('/about') ? 'page' : undefined}>About</Link></li>
+                    <li><Link to="/services" className={isActive('/services') ? 'active-link' : ''} aria-current={isActive('/services') ? 'page' : undefined}>Services</Link></li>
+                    {!h1 && <li><Link to="/login">Log in</Link></li>}
+                    {!h1 && <li><Link to="/register">Sign up</Link></li>}
+                    {h1 && <li><Link to="/login" onClick={handleLogout}>Log out</Link></li>}
+                </ul>
+
+                <div className="nav-icons">
+                    <Link to={"/search"} className="nav-icon" aria-label="Search products"><FaSearch aria-hidden="true" /></Link>
+                    <Link to={h1 ? "/profile" : "/login"} className="nav-icon" aria-label={h1 ? `Your profile (${h1.toLowerCase()})` : 'Log in'}><FaRegUser aria-hidden="true" /></Link>
+                    <Link to={"/buy"} className="nav-icon nav-cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}>
+                        <FiShoppingCart aria-hidden="true" />
+                        <span className="nav-cart-count" aria-hidden="true">{cartCount}</span>
+                    </Link>
                 </div>
             </div>
+
+            <CSSTransition in={isOpen} timeout={200} classNames="fade" unmountOnExit>
+                <div className="nav-panel" id="nav-panel">
+                    <ul className="nav-panel-links">
+                        <li><Link to="/">Home</Link></li>
+                        <li><Link to="/about">About</Link></li>
+                        <li><Link to="/services">Services</Link></li>
+                        {h1 ? <li><Link to="/profile">Profile ({h1.toLowerCase()})</Link></li> : <li><Link to="/login">Log in</Link></li>}
+                        {h1 ? <li><Link to="/login" onClick={handleLogout}>Log out</Link></li> : <li><Link to="/register">Sign up</Link></li>}
+                    </ul>
+                    <p className="nav-panel-heading">Shop by category</p>
+                    <Categories />
+                </div>
+            </CSSTransition>
         </nav>
     );
 };

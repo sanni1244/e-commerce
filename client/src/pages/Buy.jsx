@@ -7,6 +7,7 @@ import { FaCalendarCheck, FaTrashAlt } from "react-icons/fa";
 import { Error1, Not1 } from '../components/Loading';
 import { SkeletonList } from '../components/Skeleton';
 import { notifyCartChanged } from '../components/session';
+import { placeholderFor } from '../components/placeholder';
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
 
@@ -167,7 +168,7 @@ function Buy() {
                 onChange={(e) => handleCheckboxChange(e, index)}
               />
               <div className="cart-item-image">
-                <img src={items.find((product) => product.productId === item?.itemId)?.productImg && items.find((product) => product.productId === item?.itemId)?.productImg[0] ? items.find((product) => product.productId === item?.itemId)?.productImg[0] : "https://cdn4.iconfinder.com/data/icons/storeage-box/100/DPid-ICONS-61-512.png"} alt="" loading="lazy" />
+                <img src={items.find((product) => product.productId === item?.itemId)?.productImg && items.find((product) => product.productId === item?.itemId)?.productImg[0] ? items.find((product) => product.productId === item?.itemId)?.productImg[0] : placeholderFor(items.find((product) => product.productId === item?.itemId) || { productId: item?.itemId })} alt="" loading="lazy" />
               </div>
               <div className="cart-item-info">
                 <h3><a href={`/items?item=${item?.itemId}`}>{items.find((product) => product.productId === item?.itemId)?.productName || 'Product Name Not Available'}</a></h3>

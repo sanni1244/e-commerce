@@ -2,29 +2,25 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaStar, FaStarHalfAlt, FaRegStar } from 'react-icons/fa';
 import { GrFormEdit } from "react-icons/gr";
-import empt from "../images/none.png";
+import { placeholderFor, realImages } from "./placeholder";
 
 
 const loggedInUser = localStorage.getItem('loggedInUser');
 const Content = ({ item, discount, discountVal }) => (
     <div className='written-content'>
         <Link to={`/items?item=${item.productId}`} className="link-color">
-            {item.productImg && item.productImg[0] ? (
-                <div className='img-container'>
-                    <img
-                        className='img-style'
-                        src={item.productImg[0]}  
-                        alt={item.productName}
-                        loading="lazy"
-                        decoding="async"
-                        width="200"
-                        height="160"
-                        onError={(e) => { e.target.onerror = null; e.target.src = empt; }}
-                    />
-                </div>
-            ) : (
-                <div className='img-container'><img className='img-style' src={empt} alt="" loading="lazy" decoding="async" width="200" height="160" /></div>
-            )}
+            <div className={`img-container${realImages(item)[0] ? '' : ' img-placeholder'}`}>
+                <img
+                    className='img-style'
+                    src={realImages(item)[0] || placeholderFor(item)}
+                    alt={item.productName}
+                    loading="lazy"
+                    decoding="async"
+                    width="200"
+                    height="160"
+                    onError={(e) => { e.target.onerror = null; e.target.src = placeholderFor(item); e.target.parentNode.classList.add('img-placeholder'); }}
+                />
+            </div>
             <div className='prod-details'>
                 <div className="cot-tain">
 

@@ -1,3 +1,4 @@
+import React from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import useFetchItems from '../components/pickdatabase';
@@ -5,6 +6,7 @@ import Content from '../components/Content.jsx';
 import { Error1, Not1 } from '../components/Loading';
 import { SkeletonGrid } from '../components/Skeleton';
 import { setDescription } from '../components/seo';
+import { AdultGate, ADULT_DEPT, ADULT_SUBS } from '../components/adult';
 
 
 function Products() {
@@ -80,10 +82,22 @@ function Products() {
                 setSub("Apple Products")
                 setDiscountVal(2)
             }
+            else if (subcat === "adult") {
+                filteredItems = items.filter(item => item.productCategory === ADULT_DEPT);
+                setSub(ADULT_DEPT)
+                setDiscount(false)
+            }
             else {
                 filteredItems = items.filter(item =>
-                    item.productSubCategory.toUpperCase() === subcat.toUpperCase()
+                    (item.productSubCategory || '').toUpperCase() === subcat.toUpperCase()
                 );
+                if (!filteredItems.length) {
+                    filteredItems = items.filter(item =>
+                        (item.productCategory || '').toUpperCase() === subcat.toUpperCase()
+                    );
+                }
+                setSub(subcat)
+                setDiscount(false)
 
             }
 
@@ -121,7 +135,10 @@ function Products() {
     }
 
 
+    const adultPage = subcat === "adult" || ADULT_SUBS.includes(subcat) || subcat === ADULT_DEPT;
+    const Wrap = adultPage ? AdultGate : React.Fragment;
     return (
+        <Wrap>
         <div>
             <h1 className="page-title">{subcat1}</h1>
             <p className="page-subtitle">{shuffledItems.length} {shuffledItems.length === 1 ? 'product' : 'products'}</p>
@@ -133,6 +150,7 @@ function Products() {
                 ))}
             </div>
         </div>
+        </Wrap>
     );
 }
 

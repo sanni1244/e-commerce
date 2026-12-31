@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { refreshPrice, PRICE_CHECKED_ON } from '../components/pricing';
 import { useLocation } from 'react-router-dom';
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
 const loggedInUser = localStorage.getItem('loggedInUser');
@@ -64,7 +65,7 @@ const Edit = () => {
         try {
             const response = await axios.get(`${SERVER_URL}/items/${itemId}`);
             setItemData(response.data);
-            setFormData(response.data);
+            setFormData(refreshPrice(response.data));
             setMessage({
                 text: "Data fetched successfully",
                 color: "green"
@@ -85,7 +86,7 @@ const Edit = () => {
         });
 
         try {
-            await axios.put(`${SERVER_URL}/items/${itemId}`, formData);
+            await axios.put(`${SERVER_URL}/items/${itemId}`, { ...formData, priceCheckedOn: PRICE_CHECKED_ON });
             console.log('Item updated successfully');
             setMessage({
                 text: "Changes were successfully made",

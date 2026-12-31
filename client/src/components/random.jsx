@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import Content from './Content';
 import { Error1, Not1 } from './Loading';
 import { SkeletonGrid } from './Skeleton';
+import { withoutAdult } from './adult';
 import useFetchItems from './pickdatabase';
 
 const Random = ({ gold }) => {
-    const { items, loading, error } = useFetchItems();
+    const { items: allItems, loading, error } = useFetchItems();
+    const items = React.useMemo(() => withoutAdult(allItems), [allItems]);
     const [sortedRandom, setRandom] = useState([]);
     const [sortChildren, setChildren] = useState([]);
     const [sortedClothes, setClothes] = useState([]);
@@ -13,6 +15,8 @@ const Random = ({ gold }) => {
     const [sortedGame, setGame] = useState([]);
     const [sortedhighprice, sethighprice] = useState([]);
     const [sortedLaptop, setLaptop] = useState([]);
+    const [sortedHome, setHome] = useState([]);
+    const [sortedBeauty, setBeauty] = useState([]);
 
 
 
@@ -43,6 +47,9 @@ const Random = ({ gold }) => {
         const Laptop = shuffleArray(Object.values(items).flat().filter(item => item.productType === 'Laptop' || item.productSubCategory.toLowerCase() === 'cell phones'));
         setLaptop(Laptop);
 
+        setHome(shuffleArray(Object.values(items).flat().filter(item => item.productCategory === 'Home and Living')));
+        setBeauty(shuffleArray(Object.values(items).flat().filter(item => item.productCategory === 'Beauty and Personal Care')));
+
     }, [items]);
 
 
@@ -72,12 +79,14 @@ const Random = ({ gold }) => {
         apple: sortedApple,
         gaming: sortedGame,
         price: sortedhighprice,
-        laptop: sortedLaptop
+        laptop: sortedLaptop,
+        home: sortedHome,
+        beauty: sortedBeauty
     };
 
     return (
         <div className='showcasecontainer'>
-            {showcaseData[gold].slice(0, 12).map((item, index) => (
+            {(showcaseData[gold] || []).slice(0, 12).map((item, index) => (
                 <div className='productCard' key={index}>
                     <Content item={item} />
                 </div>

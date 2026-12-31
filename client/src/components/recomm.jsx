@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useFetchItems from '../components/pickdatabase';
 import axios from "axios";
-import empt from "../images/none.png";
+import { placeholderFor } from "./placeholder";
 import { FaStar, FaStarHalfAlt, FaRegStar, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
@@ -86,12 +86,12 @@ const Recomm = () => {
                               alt={latestView.productName}
                               loading="lazy"
                               decoding="async"
-                              onError={(e) => { e.target.onerror = null; e.target.src = empt; }}
+                              onError={(e) => { e.target.onerror = null; e.target.src = placeholderFor(latestView); }}
                             />
                           </div>
                         ) : (
                           <div className='img-container'>
-                            <img className='img-style' src={empt} alt="" loading="lazy" />
+                            <img className='img-style' src={placeholderFor(latestView)} alt="" loading="lazy" />
                           </div>
                         )}
                         <div className='prod-details'>
