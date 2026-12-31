@@ -6,7 +6,7 @@ import Content from '../components/Content.jsx';
 import { Error1, Not1 } from '../components/Loading';
 import { SkeletonGrid } from '../components/Skeleton';
 import { setDescription } from '../components/seo';
-import { AdultGate, ADULT_DEPT, ADULT_SUBS } from '../components/adult';
+import { AdultGate, ADULT_DEPT, ADULT_SUBS, hasAdultAccess } from '../components/adult';
 
 
 function Products() {
@@ -111,6 +111,11 @@ function Products() {
     }, [subcat1]);
 
 
+    const adultPage = subcat === "adult" || ADULT_SUBS.includes(subcat) || subcat === ADULT_DEPT;
+    if (adultPage && !hasAdultAccess()) {
+        return (<AdultGate />);
+    }
+
     if (loading) {
         return (<SkeletonGrid count={12} wide title />);
     }
@@ -135,7 +140,6 @@ function Products() {
     }
 
 
-    const adultPage = subcat === "adult" || ADULT_SUBS.includes(subcat) || subcat === ADULT_DEPT;
     const Wrap = adultPage ? AdultGate : React.Fragment;
     return (
         <Wrap>

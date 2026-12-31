@@ -10,6 +10,7 @@ import { IoShirt, IoGameController } from "react-icons/io5";
 import { BsPhone } from "react-icons/bs";
 import { TbHeartHandshake } from "react-icons/tb";
 import Random from '../components/random';
+import { hasAdultAccess } from '../components/adult';
 
 const BackgroundPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -144,12 +145,14 @@ const BackgroundPage = () => {
                             <span>Pets and animals</span>
                         </div>
                     </Link>
+                    {hasAdultAccess() && (
                     <Link to={`/products?subcat=adult`}>
                         <div className="box-cat box-adult">
                             <TbHeartHandshake className='cat-icon' aria-hidden="true" />
                             <span>Adults only (18+)</span>
                         </div>
                     </Link>
+                    )}
 
                 </div>
             </section>

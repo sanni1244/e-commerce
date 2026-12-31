@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { refreshPrice } from './pricing';
+import { hasAdultAccess, isAdultItem } from './adult';
 const loggedInUser = localStorage.getItem('loggedInUser');
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:4000';
@@ -12,6 +13,7 @@ const loadItems = () => {
     if (!itemsRequest) {
         const extra = import('../resources/catalogExtra.json')
             .then((mod) => mod.default || mod)
+            .then((list) => (hasAdultAccess() ? list : list.filter((item) => !isAdultItem(item))))
             .catch(() => []);
         itemsRequest = Promise.all([axios.post(`${SERVER_URL}/paste`), extra])
             .then(([response, extraItems]) => {

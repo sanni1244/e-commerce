@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import Content from '../components/Content.jsx';
 import { Error1, Not1 } from '../components/Loading.jsx';
 import { SkeletonGrid } from '../components/Skeleton';
-import { hasAdultConsent, withoutAdult } from '../components/adult';
+import { hasAdultAccess, withoutAdult } from '../components/adult';
 import useFetchItems from '../components/pickdatabase';
 
 const SearchPage = () => {
@@ -14,7 +14,7 @@ const SearchPage = () => {
   const initialSearchQuery = searchParams.get('query') || '';
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
 
-  const filteredProducts = (hasAdultConsent() ? Object.values(items).flat() : withoutAdult(Object.values(items).flat()))
+  const filteredProducts = (hasAdultAccess() ? Object.values(items).flat() : withoutAdult(Object.values(items).flat()))
     .filter(product =>
       product.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.productCategory.toLowerCase().includes(searchQuery.toLowerCase()) ||

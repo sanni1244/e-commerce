@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hasAdultAccess, setAdultAccess } from './adult';
 
 const Settings = () => {
     const [language, setLanguage] = useState('en');
@@ -11,6 +12,7 @@ const Settings = () => {
         abandonedCart: true,
         orderConfirmation: true,
     });
+    const [adultOn, setAdultOn] = useState(hasAdultAccess());
     const [themeC, setMytheme] = useState(localStorage.getItem('themeColor') || "#000000")
     document.documentElement.style.setProperty('--primary_color', themeC);
   
@@ -54,6 +56,16 @@ const Settings = () => {
             <div className="settings class-header">
                 <form>
                     <h3>Preferences</h3>
+                    <div className="setting-option adult-setting">
+                        <label htmlFor="adult-toggle">
+                            <input id="adult-toggle" type="checkbox" checked={adultOn} onChange={(e) => {
+                                setAdultAccess(e.target.checked);
+                                setAdultOn(e.target.checked);
+                                window.location.reload();
+                            }} />
+                            {' '}Show adult (18+) products. I'm 18 or older.
+                        </label>
+                    </div>
                     <div className="setting-option">
                         <label htmlFor="language">Language:</label>
                         <select className='fddd-select' value={language} onChange={handleLanguageChange}>
