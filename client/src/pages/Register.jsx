@@ -16,6 +16,7 @@ const Register = () => {
 
     try {
       const response = await axios.post(`${SERVER_URL}/register`, { username: username.toLowerCase(), password });
+      window.seoTrack?.('signup', { method: 'password' });
       console.log('Registration successful:', response.data);
 
       setStatusMessage({ message: 'Registration successful! Redirecting...', type: 'success' });

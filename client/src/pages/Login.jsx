@@ -15,6 +15,7 @@ const Login = () => {
     setMessage({ text: 'Authenticating...', type: 'info' }); // More professional message
     try {
       await axios.post(`${SERVER_URL}/login`, { username: username.toLowerCase(), password });
+      window.seoTrack?.('login', { method: 'password' });
 
       setMessage({ text: 'Login successful. Redirecting...', type: 'success' }); // Clearer success message
 
